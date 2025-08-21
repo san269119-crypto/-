@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <title>小计算器</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #f0f0f0;
+    }
+    .calculator {
+      background: #fff;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+    .display {
+      font-size: 24px;
+      margin-bottom: 15px;
+      padding: 10px;
+      background: #222;
+      color: #0f0;
+      border-radius: 10px;
+      min-width: 250px;
+    }
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(5, 60px);
+      gap: 10px;
+      justify-content: center;
+    }
+    button {
+      font-size: 18px;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #3498db;
+      color: #fff;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button:hover {
+      background: #2980b9;
+    }
+    .reset {
+      grid-column: span 5;
+      background: #e74c3c;
+    }
+    .reset:hover {
+      background: #c0392b;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div class="display" id="display">当前结果: 0 (庄)</div>
+    <div class="buttons">
+      <!-- 负数按钮 -->
+      <button>-1</button><button>-2</button><button>-3</button><button>-4</button><button>-5</button>
+      <button>-6</button><button>-7</button><button>-8</button><button>-9</button><button>0</button>
+      <!-- 正数按钮 -->
+      <button>+1</button><button>+2</button><button>+3</button><button>+4</button><button>+5</button>
+      <button>+6</button><button>+7</button><button>+8</button><button>+9</button>
+      <!-- 重置 -->
+      <button class="reset">重置</button>
+    </div>
+  </div>
+
+  <script>
+    let total = 0;
+    const display = document.getElementById("display");
+
+    // 根据规则判断庄或闲
+    function getResultLabel(num) {
+      if (num < 0) return "闲";
+      return "庄"; // num >= 0
+    }
+
+    function updateDisplay() {
+      display.textContent = "当前结果: " + total + " (" + getResultLabel(total) + ")";
+    }
+
+    document.querySelectorAll("button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        let val = btn.textContent;
+        if (val === "重置") {
+          total = 0;
+        } else {
+          total += parseInt(val);
+        }
+        updateDisplay();
+      });
+    });
+
+    updateDisplay(); // 初始化显示
+  </script>
+</body>
+</html>
