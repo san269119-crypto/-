@@ -2,7 +2,7 @@
 <html lang="zh">
 <head>
   <meta charset="UTF-8">
-  <title>小计算器</title>
+  <title>百家乐算牌器</title>
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -12,21 +12,35 @@
       height: 100vh;
       background: #f0f0f0;
     }
-    .calculator {
-      background: #fff;
-      padding: 20px;
-      border-radius: 15px;
-      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    .container {
+      background: #fdfdfd;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
       text-align: center;
+      width: 400px;
+    }
+    .settings {
+      margin-bottom: 20px;
+    }
+    .settings select, .settings input {
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
     }
     .display {
-      font-size: 24px;
-      margin-bottom: 15px;
-      padding: 10px;
-      background: #222;
-      color: #0f0;
-      border-radius: 10px;
-      min-width: 250px;
+      font-size: 28px;
+      margin-bottom: 20px;
+      padding: 15px;
+      background: #333;
+      color: #2ecc71;
+      border-radius: 12px;
+    }
+    .suggestion {
+      font-size: 22px;
+      margin-bottom: 25px;
+      color: #e67e22;
+      font-weight: bold;
     }
     .buttons {
       display: grid;
@@ -35,17 +49,18 @@
       justify-content: center;
     }
     button {
-      font-size: 18px;
-      padding: 10px;
+      font-size: 20px;
+      padding: 15px;
       border: none;
-      border-radius: 8px;
-      background: #3498db;
+      border-radius: 10px;
+      background: #5dade2;
       color: #fff;
       cursor: pointer;
-      transition: 0.2s;
+      transition: all 0.3s ease;
     }
     button:hover {
-      background: #2980b9;
+      background: #3498db;
+      transform: translateY(-2px);
     }
     .reset {
       grid-column: span 5;
@@ -57,48 +72,86 @@
   </style>
 </head>
 <body>
-  <div class="calculator">
-    <div class="display" id="display">当前结果: 0 (庄)</div>
+  <div class="container">
+    <div class="settings">
+      <select id="counting-system">
+        <option value="level1">Level 1</option>
+        <option value="level3">Level 3</option>
+      </select>
+      <input type="number" id="deck-count" value="8" min="1">
+    </div>
+    <div class="display" id="running-count">总数: 0</div>
+    <div class="display" id="true-count">真实总数: 0</div>
+    <div class="suggestion" id="suggestion">建议: 下注庄家</div>
     <div class="buttons">
-      <!-- 负数按钮 -->
-      <button>-1</button><button>-2</button><button>-3</button><button>-4</button><button>-5</button>
-      <button>-6</button><button>-7</button><button>-8</button><button>-9</button><button>0</button>
-      <!-- 正数按钮 -->
-      <button>+1</button><button>+2</button><button>+3</button><button>+4</button><button>+5</button>
-      <button>+6</button><button>+7</button><button>+8</button><button>+9</button>
-      <!-- 重置 -->
-      <button class="reset">重置</button>
+      <button>A</button><button>2</button><button>3</button><button>4</button><button>5</button>
+      <button>6</button><button>7</button><button>8</button><button>9</button><button>10</button>
+      <button>J</button><button>Q</button><button>K</button>
+      <button class="reset">新牌靴</button>
     </div>
   </div>
 
   <script>
-    let total = 0;
-    const display = document.getElementById("display");
+    let runningCount = 0;
+    let trueCount = 0;
+    let cardsDealt = 0;
+    const runningCountDisplay = document.getElementById('running-count');
+    const trueCountDisplay = document.getElementById('true-count');
+    const suggestionDisplay = document.getElementById('suggestion');
+    const countingSystemSelect = document.getElementById('counting-system');
+    const deckCountInput = document.getElementById('deck-count');
 
-    // 根据规则判断庄或闲
-    function getResultLabel(num) {
-      if (num < 0) return "闲";
-      return "庄"; // num >= 0
+    const cardValues = {
+      level1: { 'A': 1, '2': 1, '3': 1, '4': 1, '5': -1, '6': -1, '7': -1, '8': -1, '9': 0, '10': 0, 'J': 0, 'Q': 0, 'K': 0 },
+      level3: { 'A': 2, '2': 3, '3': 3, '4': 6, '5': -4, '6': -6, '7': -4, '8': -3, '9': -1, '10': 1, 'J': 1, 'Q': 1, 'K': 1 }
+    };
+
+    function getCardValue(card) {
+      const system = countingSystemSelect.value;
+      return cardValues[system][card.toUpperCase()] || 0;
     }
 
     function updateDisplay() {
-      display.textContent = "当前结果: " + total + " (" + getResultLabel(total) + ")";
+      const decks = parseInt(deckCountInput.value) || 8;
+      const remainingDecks = (decks * 52 - cardsDealt) / 52;
+
+      if (remainingDecks > 0) {
+        trueCount = Math.round(runningCount / remainingDecks);
+      } else {
+        trueCount = 0;
+      }
+
+      runningCountDisplay.textContent = '总数: ' + runningCount;
+      trueCountDisplay.textContent = '真实总数: ' + trueCount;
+
+      const system = countingSystemSelect.value;
+      let threshold = (system === 'level1') ? -4 : -15;
+
+      if (runningCount <= threshold) {
+        suggestionDisplay.textContent = '建议: 下注闲家';
+      } else {
+        suggestionDisplay.textContent = '建议: 下注庄家';
+      }
     }
 
-    document.querySelectorAll("button").forEach(btn => {
-      btn.addEventListener("click", () => {
-        let val = btn.textContent;
-        if (val === "重置") {
-          total = 0;
+    document.querySelectorAll('.buttons button').forEach(button => {
+      button.addEventListener('click', () => {
+        const card = button.textContent;
+        if (card === '新牌靴') {
+          runningCount = 0;
+          cardsDealt = 0;
         } else {
-          total += parseInt(val);
+          runningCount += getCardValue(card);
+          cardsDealt++;
         }
         updateDisplay();
       });
     });
 
-    updateDisplay(); // 初始化显示
+    countingSystemSelect.addEventListener('change', updateDisplay);
+    deckCountInput.addEventListener('input', updateDisplay);
+
+    updateDisplay();
   </script>
 </body>
 </html>
-
